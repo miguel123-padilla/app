@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <title>Gestión Financiera</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header>
+    <div class="wrap row">
+      <strong>Gestión Financiera</strong>
+      <span class="pill">Demo local</span>
+    </div>
+    <div class="wrap">
+      <nav id="nav">
+        <a href="#inicio" class="active">Inicio</a>
+        <a href="#ingresos">Ingresos</a>
+        <a href="#gastos">Gastos</a>
+        <a href="#presupuestos">Presupuestos</a>
+        <a href="#metas">Ahorros y metas</a>
+        <a href="#reportes">Reportes</a>
+        <a href="#exportar">Exportar</a>
+        <a href="#configuracion">Configuración</a>
+        <a href="#seguridad">Seguridad</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- INICIO / DASHBOARD -->
+    <section id="inicio" class="active">
+      <h1>Resumen</h1>
+      <div class="grid cols-3">
+        <div class="card">
+          <div class="muted">Balance actual</div>
+          <div class="stat" id="statBalance">$0</div>
+          <div class="bar"><span id="barBalance" style="width: 0%"></span></div>
+          <small class="muted" id="txtBalanceMes"></small>
+        </div>
+        <div class="card">
+          <div class="muted">Ingresos del mes</div>
+          <div class="stat" id="statIngresos">$0</div>
+          <small class="muted">Último ingreso: <span id="ultimoIngreso">—</span></small>
+        </div>
+        <div class="card">
+          <div class="muted">Gastos del mes</div>
+          <div class="stat" id="statGastos">$0</div>
+          <small class="muted">Categoría top: <span id="categoriaTop">—</span></small>
+        </div>
+      </div>
+
+      <div class="grid cols-2" style="margin-top: 12px;">
+        <div class="card">
+          <h2>Gastos por categoría</h2>
+          <canvas id="chartGastosCat" width="500" height="220"></canvas>
+        </div>
+        <div class="card">
+          <h2>Alertas y recordatorios</h2>
+          <div id="alertas" class="grid">
+            <div class="alert muted">Sin alertas por ahora.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- INGRESOS -->
+    <section id="ingresos">
+      <h1>Ingresos</h1>
+      <div class="card">
+        <h2>Registrar ingreso</h2>
+        <div class="grid cols-2">
+          <div class="grid">
+            <label>Monto</label>
+            <input id="ingMonto" type="number" placeholder="Ej: 1.200.000" />
+          </div>
+          <div class="grid">
+            <label>Fecha</label>
+            <input id="ingFecha" type="date" />
+          </div>
+          <div class="grid">
+            <label>Categoría</label>
+            <select id="ingCategoria">
+              <option>Sueldo</option>
+              <option>Freelance</option>
+              <option>Inversiones</option>
+              <option>Otros</option>
+            </select>
+          </div>
+          <div class="grid">
+            <label>Nota</label>
+            <input id="ingNota" type="text" placeholder="Descripción opcional" />
+          </div>
+        </div>
+        <div class="row right" style="margin-top: 12px;">
+          <button class="ghost" onclick="resetIngreso()">Limpiar</button>
+          <button class="primary" onclick="addIngreso()">Guardar</button>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top: 12px;">
+        <h2>Historial de ingresos</h2>
+        <table id="tablaIngresos">
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Categoría</th>
+              <th>Monto</th>
+              <th>Nota</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- GASTOS -->
+    <section id="gastos">
+      <h1>Gastos</h1>
+      <div class="card">
+        <h2>Registro manual</h2>
+        <div class="grid cols-2">
+          <div class="grid">
+            <label>Monto</label>
+            <input id="gasMonto" type="number" placeholder="Ej: 45.000" />
+          </div>
+          <div class="grid">
+            <label>Fecha</label>
+            <input id="gasFecha" type="date" />
+          </div>
+          <div class="grid">
+            <label>Categoría</label>
+            <select id="gasCategoria">
+              <option>Alimentación</option>
+              <option>Transporte</option>
+              <option>Vivienda</option>
+              <option>Servicios</option>
+              <option>Salud</option>
+              <option>Ocio</option>
+              <option>Otros</option>
+            </select>
+          </div>
+          <div class="grid">
+            <label>Nota</label>
+            <input id="gasNota" type="text" placeholder="Descripción opcional" />
+          </div>
+        </div>
+        <div class="row right" style="margin-top: 12px;">
+          <button class="ghost" onclick="resetGasto()">Limpiar</button>
+          <button class="primary" onclick="addGasto()">Guardar</button>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top: 12px;">
+        <h2>Importación automática (CSV bancario)</h2>
+        <div class="row">
+          <input id="fileCSV" type="file" accept=".csv" />
+          <button class="primary" onclick="importCSV()">Importar</button>
+          <small class="muted">Formato: fecha,categoria,monto,nota</small>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top: 12px;">
+        <h2>Historial de gastos</h2>
+        <table id="tablaGastos">
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Categoría</th>
+              <th>Monto</th>
+              <th>Nota</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- PRESUPUESTOS -->
+    <section id="presupuestos">
+      <h1>Presupuestos</h1>
+      <div class="card">
+        <h2>Definir presupuesto por categoría</h2>
+        <div class="grid cols-2">
+          <div class="grid">
+            <label>Categoría</label>
+            <select id="preCategoria">
+              <option>Alimentación</option>
+              <option>Transporte</option>
+              <option>Vivienda</option>
+              <option>Servicios</option>
+              <option>Salud</option>
+              <option>Ocio</option>
+              <option>Otros</option>
+            </select>
+          </div>
+          <div class="grid">
+            <label>Monto</label>
+            <input id="preMonto" type="number" placeholder="Ej: 300.000" />
+          </div>
+          <div class="grid">
+            <label>Periodo</label>
+            <select id="prePeriodo">
+              <option value="mensual">Mensual</option>
+              <option value="semanal">Semanal</option>
+            </select>
+          </div>
+        </div>
+        <div class="row right" style="margin-top: 12px;">
+          <button class="primary" onclick="setPresupuesto()">Guardar</button>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top: 12px;">
+        <h2>Seguimiento</h2>
+        <table id="tablaPresupuestos">
+          <thead>
+            <tr>
+              <th>Categoría</th>
+              <th>Periodo</th>
+              <th>Presupuesto</th>
+              <th>Gastado</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- METAS -->
+    <section id="metas">
+      <h1>Ahorros y metas</h1>
+      <div class="card">
+        <h2>Definir meta</h2>
+        <div class="grid cols-2">
+          <div class="grid">
+            <label>Nombre</label>
+            <input id="metaNombre" type="text" placeholder="Ej: Viaje" />
+          </div>
+          <div class="grid">
+            <label>Monto objetivo</label>
+            <input id="metaObjetivo" type="number" placeholder="Ej: 3.000.000" />
+          </div>
+          <div class="grid">
+            <label>Fecha objetivo</label>
+            <input id="metaFecha" type="date" />
+          </div>
+          <div class="grid">
+            <label>Aporte inicial</label>
+            <input id="metaInicial" type="number" placeholder="Ej: 100.000" />
+          </div>
+        </div>
+        <div class="row right" style="margin-top: 12px;">
+          <button class="primary" onclick="addMeta()">Crear</button>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top: 12px;">
+        <h2>Listado y progreso</h2>
+        <table id="tablaMetas">
+          <thead>
+            <tr>
+              <th>Meta</th>
+              <th>Objetivo</th>
+              <th>Progreso</th>
+              <th>Fecha</th>
+              <th>Recomendación</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- REPORTES -->
+    <section id="reportes">
+      <h1>Reportes</h1>
+      <div class="grid cols-2">
+        <div class="card">
+          <h2>Ingresos vs. gastos (mes)</h2>
+          <div class="bar"><span id="barIVS"></span></div>
+          <div class="muted" id="txtIVS">—</div>
+        </div>
+        <div class="card">
+          <h2>Evolución del ahorro (año)</h2>
+          <canvas id="chartAhorro" width="500" height="220"></canvas>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top: 12px;">
+        <h2>Categorías más gastadas</h2>
+        <table id="tablaTopGasto">
+          <thead>
+            <tr>
+              <th>Rank</th>
+              <th>Categoría</th>
+              <th>Monto</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- EXPORTAR -->
+    <section id="exportar">
+      <h1>Exportar reportes</h1>
+      <div class="card">
+        <h2>Exportar</h2>
+        <div class="row">
+          <button class="primary" onclick="exportJSON()">JSON</button>
+          <button class="primary" onclick="exportCSV()">Excel (CSV)</button>
+          <button class="ghost" onclick="window.print()">PDF (Imprimir)</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONFIGURACIÓN -->
+    <section id="configuracion">
+      <h1>Configuración</h1>
+      <div class="card">
+        <h2>Perfil del usuario</h2>
+        <div class="grid cols-2">
+          <div class="grid">
+            <label>Nombre</label>
+            <input id="cfgNombre" type="text" placeholder="Tu nombre" />
+          </div>
+          <div class="grid">
+            <label>País</label>
+            <input id="cfgPais" type="text" placeholder="Ej: Colombia" />
+          </div>
+          <div class="grid">
+            <label>Moneda</label>
+            <select id="cfgMoneda">
+              <option value="$">$ (COP)</option>
+              <option value="USD">USD</option>
+              <option value="€">EUR</option>
+            </select>
+          </div>
+          <div class="grid">
+            <label>Notificaciones</label>
+            <select id="cfgNotif">
+              <option>Activadas</option>
+              <option>Desactivadas</option>
+            </select>
+          </div>
+        </div>
+        <div class="row right" style="margin-top: 12px;">
+          <button class="primary" onclick="saveConfig()">Guardar</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEGURIDAD -->
+    <section id="seguridad">
+      <h1>Seguridad</h1>
+      <div class="card">
+        <h2>Acceso</h2>
+        <div class="grid cols-2">
+          <div class="grid">
+            <label>PIN</label>
+            <input id="cfgPin" type="password" placeholder="****" />
+          </div>
+          <div class="grid">
+            <label>Biometría</label>
+            <select id="cfgBio">
+              <option>Desactivada</option>
+              <option>Simulada</option>
+            </select>
+          </div>
+        </div>
+        <div class="row right" style="margin-top: 12px;">
+          <button class="primary" onclick="saveSecurity()">Guardar seguridad</button>
+          <button class="danger" onclick="wipeData()">Borrar datos</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL EDICIÓN -->
+  <dialog id="modalEdit">
+    <div class="modal-head"><strong>Editar registro</strong></div>
+    <div class="modal-body">
+      <div class="grid cols-2">
+        <div class="grid">
+          <label>Monto</label>
+          <input id="editMonto" type="number" />
+        </div>
+        <div class="grid">
+          <label>Fecha</label>
+          <input id="editFecha" type="date" />
+        </div>
+        <div class="grid">
+          <label>Categoría</label>
+          <select id="editCategoria"></select>
+        </div>
+        <div class="grid">
+          <label>Nota</label>
+          <input id="editNota" type="text" />
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="ghost" onclick="closeEdit()">Cancelar</button>
+      <button class="primary" onclick="saveEdit()">Guardar</button>
+    </div>
+  </dialog>
+
+  <footer class="wrap">
+    <small>Datos guardados localmente en tu navegador.</small>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+
+</html>
